@@ -556,6 +556,11 @@ class Windows_x86_64_Manifest(ViewerManifest):
                                         'llplugin', 'slplugin', self.args['configuration']),
                            "slplugin.exe")
 
+        with self.prefix(src_dst=self.get_dst_prefix()):
+            self.path("openjp2.dll")
+            self.path("OpenAL32.dll")
+            self.path("alut.dll")
+
         # Get shared libs from the shared libs staging directory
         with self.prefix(src=os.path.join(self.args['build'], os.pardir,
                                           'sharedlibs', self.args['buildtype'])):
@@ -575,13 +580,13 @@ class Windows_x86_64_Manifest(ViewerManifest):
                 else:
                     self.path("fmod.dll")
 
-            if self.args['openal'] == 'ON':
-                # Get openal dll
-                self.path("OpenAL32.dll")
-                self.path("alut.dll")
+            #if self.args['openal'] == 'ON':
+            #    # Get openal dll
+            #    self.path("OpenAL32.dll")
+            #    self.path("alut.dll")
 
             # For textures
-            self.path("openjp2.dll")
+            # self.path("openjp2.dll")
 
             # These need to be installed as a SxS assembly, currently a 'private' assembly.
             # See http://msdn.microsoft.com/en-us/library/ms235291(VS.80).aspx

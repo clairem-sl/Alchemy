@@ -1516,7 +1516,6 @@ set(viewer_HEADER_FILES
     rlvui.h
     roles_constants.h
     VertexCache.h
-    VorbisFramework.h
     )
 
   list(APPEND viewer_SOURCE_FILES llperfstats.cpp)
@@ -1925,7 +1924,7 @@ if (WINDOWS)
           )
     endif ()
 
-    if (TARGET ll::openal)
+    if (TARGET ll::openal AND NOT USE_VCPKG)
       list(APPEND COPY_INPUT_DEPENDENCIES
            ${SHARED_LIB_STAGING_DIR}/OpenAL32.dll
            ${SHARED_LIB_STAGING_DIR}/alut.dll

@@ -55,9 +55,12 @@ if(WINDOWS)
 
     set(release_src_dir "${ARCH_PREBUILT_DIRS_RELEASE}")
     set(release_files
-        openjp2.dll
         SDL3.dll
         )
+
+    if (NOT USE_VCPKG)
+        list(APPEND release_files openjp2.dll)
+    endif ()
 
     # Filenames are different for 32/64 bit BugSplat file and we don't
     # have any control over them so need to branch.
@@ -74,15 +77,14 @@ if(WINDOWS)
     endif (USE_BUGSPLAT)
 
     if (TARGET ll::fmodstudio)
-        # fmodL is included for logging, only one should be picked by manifest
-        set(release_files ${release_files} fmod.dll)
+        list(APPEND release_files fmod.dll)
     endif ()
 
     if (TARGET ll::discord_sdk)
         list(APPEND release_files discord_partner_sdk.dll)
     endif ()
 
-    if (TARGET ll::openal)
+    if (TARGET ll::openal AND NOT USE_VCPKG)
         list(APPEND release_files openal32.dll alut.dll)
     endif ()
 

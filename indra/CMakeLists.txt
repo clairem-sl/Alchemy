@@ -16,6 +16,8 @@ set(ROOT_PROJECT_NAME "Alchemy" CACHE STRING
     "The root project/makefile/solution name. Defaults to Alchemy.")
 project(${ROOT_PROJECT_NAME})
 
+option(USE_VCPKG "USE VCPKG" ON)
+
 set(CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake"  "${CMAKE_CURRENT_BINARY_DIR}")
 
 include(conanbuildinfo OPTIONAL RESULT_VARIABLE USE_CONAN )
@@ -77,8 +79,6 @@ if (NOT CMAKE_BUILD_TYPE)
 endif (NOT CMAKE_BUILD_TYPE)
 
 add_subdirectory(cmake)
-
-add_subdirectory(externals)
 
 if (USE_PRECOMPILED_HEADERS)
   add_subdirectory(${LIBS_OPEN_PREFIX}llprecompiled)

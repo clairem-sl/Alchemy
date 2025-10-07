@@ -1,9 +1,15 @@
 # -*- cmake -*-
-include(Linking)
-include(Prebuilt)
-
 include_guard()
 add_library( ll::vorbis INTERFACE IMPORTED )
+
+if(USE_VCPKG)
+    find_package(Vorbis CONFIG REQUIRED)
+    target_link_libraries(ll::vorbis INTERFACE Vorbis::vorbisfile Vorbis::vorbisenc Vorbis::vorbis)
+    return()
+endif()
+
+include(Linking)
+include(Prebuilt)
 
 use_system_binary(vorbis)
 use_prebuilt_binary(ogg_vorbis)

@@ -29,6 +29,7 @@ indra/.distcc
 indra/out/*
 
 indra/packages/*
+indra/vcpkg_installed/
 build-vc80/
 build-vc100/
 build-vc120/

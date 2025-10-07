@@ -68,6 +68,7 @@ target_link_libraries(llprimitive
         llphysicsextensions_impl
         ll::colladadom
         ll::glm
+        ll::tinygltf
         )
 
 if (USE_PRECOMPILED_HEADERS)

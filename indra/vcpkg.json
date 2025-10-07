@@ -1,0 +1,36 @@
+{
+  "dependencies": [
+    "glm",
+    "hunspell",
+    {
+      "name": "libjpeg-turbo",
+      "features": [
+        "jpeg8"
+      ]
+    },
+    "libvorbis",
+    "meshoptimizer",
+    "nanosvg",
+    {
+      "name": "openal-soft",
+      "features": [
+        {
+          "name": "pipewire",
+          "platform": "linux"
+        },
+        {
+          "name": "pulseaudio",
+          "platform": "linux"
+        }
+      ]
+    },
+    "opengl-registry",
+    "openjpeg",
+    "pkgconf",
+    "tinyexr",
+    "tinygltf",
+    "xxhash",
+    "freealut"
+  ],
+  "builtin-baseline": "62324000504cdd27282f8275c99135cfb2bd1dc0"
+}

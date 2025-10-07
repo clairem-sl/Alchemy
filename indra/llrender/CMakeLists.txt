@@ -5,6 +5,7 @@ project(llrender)
 include(00-Common)
 include(OpenGL)
 include(FreeType)
+include(NanoSVG)
 include(LLCommon)
 include(LLImage)
 include(LLWindow)
@@ -35,7 +36,7 @@ set(llrender_SOURCE_FILES
     llvertexbuffer.cpp
     llglcommonfunc.cpp
     )
-    
+
 set(llrender_HEADER_FILES
     CMakeLists.txt
 
@@ -84,6 +85,7 @@ if (BUILD_HEADLESS)
           llfilesystem
           llwindowheadless
           ll::freetype
+          ll::nanosvg
           OpenGL::GL
           )
 

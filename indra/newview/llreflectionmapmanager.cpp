@@ -48,7 +48,7 @@
 #define TINYEXR_USE_MINIZ 0
 #include "zlib.h"
 #define TINYEXR_IMPLEMENTATION
-#include "tinyexr/tinyexr.h"
+#include <tinyexr.h>
 #if LL_WINDOWS
 #pragma warning (pop)
 #endif

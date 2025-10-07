@@ -33,9 +33,10 @@ class LLRotation;
 #include <assert.h>
 #include "llpreprocessor.h"
 #include "llmemory.h"
-#include "glm/vec3.hpp"
-#include "glm/vec4.hpp"
-#include "glm/gtc/type_ptr.hpp"
+
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 ///////////////////////////////////
 // FIRST TIME USERS PLEASE READ

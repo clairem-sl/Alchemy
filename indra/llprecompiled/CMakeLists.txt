@@ -12,6 +12,7 @@ include(ZLIBNG)
 include(Tracy)
 include(EXPAT)
 include(SSE2NEON)
+include(GLM)
 
 set(llprecompiled_SOURCE_FILES
     cmake_dummy.cpp
@@ -32,6 +33,7 @@ target_link_libraries(llprecompiled
         ll::oslibraries
         ll::tracy
         ll::sse2neon
+        ll::glm
     )
 
 target_precompile_headers(llprecompiled PRIVATE
