@@ -556,10 +556,11 @@ class Windows_x86_64_Manifest(ViewerManifest):
                                         'llplugin', 'slplugin', self.args['configuration']),
                            "slplugin.exe")
 
-        with self.prefix(src_dst=self.get_dst_prefix()):
-            self.path("openjp2.dll")
-            self.path("OpenAL32.dll")
-            self.path("alut.dll")
+        if self.is_packaging_viewer():
+            with self.prefix(src_dst=self.get_dst_prefix()):
+                self.path("openjp2.dll")
+                self.path("OpenAL32.dll")
+                self.path("alut.dll")
 
         # Get shared libs from the shared libs staging directory
         with self.prefix(src=os.path.join(self.args['build'], os.pardir,

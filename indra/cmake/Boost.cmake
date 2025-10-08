@@ -71,3 +71,4 @@ if (LINUX)
     target_link_libraries(ll::boost INTERFACE rt)
 endif (LINUX)
 
+target_include_directories(ll::boost SYSTEM INTERFACE "${LIBS_PREBUILT_DIR}/include/")

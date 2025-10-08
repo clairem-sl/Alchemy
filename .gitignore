@@ -1,7 +1,6 @@
 # By extension
 *.DS_Store
 *.bak
-*.diff
 *.orig
 *.patch
 *.pyc

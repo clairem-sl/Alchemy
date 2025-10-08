@@ -5,6 +5,8 @@ set(USE_OPENAL ON CACHE BOOL "Enable OpenAL")
 
 if (USE_OPENAL)
   add_library( ll::openal INTERFACE IMPORTED )
+  target_compile_definitions( ll::openal INTERFACE LL_OPENAL=1)
+
   if(USE_VCPKG)
       find_package(OpenAL CONFIG REQUIRED)
       find_package(FreeALUT CONFIG REQUIRED)
@@ -16,7 +18,6 @@ if (USE_OPENAL)
   include(Prebuilt)
 
   target_include_directories( ll::openal SYSTEM INTERFACE "${LIBS_PREBUILT_DIR}/include/AL")
-  target_compile_definitions( ll::openal INTERFACE LL_OPENAL=1)
   use_prebuilt_binary(openal)
 
   find_library(OPENAL_LIBRARY

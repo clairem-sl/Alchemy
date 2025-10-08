@@ -34,11 +34,6 @@
 #include "llbufferstream.h"
 #include "llfile.h"
 #include "llmenugl.h"
-#ifdef LL_USESYSTEMLIBS
-# include "expat.h"
-#else
-# include "expat/expat.h"
-#endif
 #include "llcallbacklist.h"
 #include "llviewernetwork.h"        // for gGridChoice
 #include "llbase64.h"
@@ -72,6 +67,8 @@
 #include "stringize.h"
 
 #include "llwebrtc.h"
+
+#include <expat.h>
 
 // for base64 decoding
 #include "apr_base64.h"

@@ -690,22 +690,14 @@ bool idle_startup()
             gAudiop = NULL;
 
 #ifdef LL_FMODSTUDIO
-            if (!gAudiop
-#if !LL_WINDOWS
-            && NULL == getenv("LL_BAD_FMODSTUDIO_DRIVER")
-#endif // !LL_WINDOWS
-                )
+            if (!gAudiop && NULL == getenv("LL_BAD_FMODSTUDIO_DRIVER"))
             {
                 gAudiop = (LLAudioEngine *) new LLAudioEngine_FMODSTUDIO(gSavedSettings.getBOOL("FMODExProfilerEnable"));
             }
 #endif
 
 #ifdef LL_OPENAL
-            if (!gAudiop
-#if !LL_WINDOWS
-            && NULL == getenv("LL_BAD_OPENAL_DRIVER")
-#endif // !LL_WINDOWS
-                )
+            if (!gAudiop && NULL == getenv("LL_BAD_OPENAL_DRIVER"))
             {
                 gAudiop = (LLAudioEngine *) new LLAudioEngine_OpenAL();
             }

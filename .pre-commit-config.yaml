@@ -13,6 +13,5 @@ repos:
     rev: v6.0.0
     hooks:
       - id: check-xml
-      - id: mixed-line-ending
       - id: trailing-whitespace
         files: \.(cpp|c|m|mm|h|inl|py|glsl|cmake|yaml|sh)$
