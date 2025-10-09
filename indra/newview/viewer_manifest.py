@@ -609,7 +609,7 @@ class Windows_x86_64_Manifest(ViewerManifest):
             self.path("ortp_x64.dll")
 
             # SDL3
-            self.path("SDL3.dll")
+            # self.path("SDL3.dll")
 
             # BugSplat
             if self.args.get('bugsplat'):

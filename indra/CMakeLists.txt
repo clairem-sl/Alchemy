@@ -3,13 +3,6 @@
 # cmake_minimum_required should appear before any
 # other commands to guarantee full compatibility
 # with the version specified
-## 3.8 added VS_DEBUGGER_WORKING_DIRECTORY support
-## 3.13/12 is needed for add_link_options/add_compile_definitions
-## 3.14 added FILE CREATE_LINK
-## 3.16 is needed for target_precompile_headers
-## Nicky: Ideally we want at least 3.21 for good preset support
-##   We're not there yet, but once done, there is a kludge in Linking.cmake
-#    "if(${CMAKE_VERSION} VERSION_LESS "3.20.0")" that can also be removed
 cmake_minimum_required(VERSION 3.16.0...4.1.0 FATAL_ERROR)
 
 set(CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake"  "${CMAKE_CURRENT_BINARY_DIR}")
@@ -18,12 +11,23 @@ set(CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake"  "${CMAKE_CURRENT_BINARY_DIR}"
 set(VIEWER_CHANNEL "Alchemy Test" CACHE STRING "Viewer Channel Name")
 
 # Build feature options
+option(USE_DISCORD "Enable Discord SDK and Rich Prescence support" OFF)
+option(USE_FMODSTUDIO "Enable support for the FMOD Studio audio engine" OFF)
+option(USE_KDU "Enable support for the Kakadu JPEG2000 decoding library" OFF)
+option(USE_OPENAL "Enable support for the OpenAL audio engine" ON)
 option(USE_SDL_WINDOW "Build with SDL based window management and input" OFF)
 option(USE_TRACY "Use Tracy profiler." OFF)
 option(USE_TRACY_ON_DEMAND "Use on-demand Tracy profiling." ON)
 option(USE_TRACY_LOCAL_ONLY "Disallow remote Tracy profiling." OFF)
 option(USE_TRACY_GPU "Use Tracy GPU profiling" OFF)
 option(USE_VCPKG "USE VCPKG" ON)
+
+# Setup proprietary libraries
+if (INSTALL_PROPRIETARY)
+  set(USE_DISCORD ON CACHE BOOL "Enable Discord SDK" FORCE)
+  set(USE_FMODSTUDIO ON CACHE BOOL "Using FMODSTUDIO sound library." FORCE)
+  #set(USE_KDU ON CACHE BOOL "Use Kakadu library." FORCE)
+endif (INSTALL_PROPRIETARY)
 
 # Setup SDL feature flag
 if (VCPKG_TARGET_IS_LINUX)
@@ -50,9 +54,6 @@ endif()
 set(ROOT_PROJECT_NAME "Alchemy" CACHE STRING
     "The root project/makefile/solution name. Defaults to Alchemy.")
 project(${ROOT_PROJECT_NAME})
-
-
-
 
 set( USE_AUTOBUILD_3P ON )
 
@@ -119,30 +120,30 @@ include(OPENAL)
 add_subdirectory(cmake)
 
 if (USE_PRECOMPILED_HEADERS)
-  add_subdirectory(${LIBS_OPEN_PREFIX}llprecompiled)
+  add_subdirectory(llprecompiled)
 endif ()
-add_subdirectory(${LIBS_OPEN_PREFIX}llaudio)
-add_subdirectory(${LIBS_OPEN_PREFIX}llappearance)
-add_subdirectory(${LIBS_OPEN_PREFIX}llcharacter)
-add_subdirectory(${LIBS_OPEN_PREFIX}llcommon)
-add_subdirectory(${LIBS_OPEN_PREFIX}llcorehttp)
-add_subdirectory(${LIBS_OPEN_PREFIX}llimage)
-add_subdirectory(${LIBS_OPEN_PREFIX}llkdu)
-add_subdirectory(${LIBS_OPEN_PREFIX}llimagej2coj)
-add_subdirectory(${LIBS_OPEN_PREFIX}llinventory)
-add_subdirectory(${LIBS_OPEN_PREFIX}llmath)
-add_subdirectory(${LIBS_OPEN_PREFIX}llmeshoptimizer)
-add_subdirectory(${LIBS_OPEN_PREFIX}llmessage)
-add_subdirectory(${LIBS_OPEN_PREFIX}llprimitive)
-add_subdirectory(${LIBS_OPEN_PREFIX}llrender)
-add_subdirectory(${LIBS_OPEN_PREFIX}llfilesystem)
-add_subdirectory(${LIBS_OPEN_PREFIX}llwebrtc)
-add_subdirectory(${LIBS_OPEN_PREFIX}llwindow)
-add_subdirectory(${LIBS_OPEN_PREFIX}llxml)
+add_subdirectory(llaudio)
+add_subdirectory(llappearance)
+add_subdirectory(llcharacter)
+add_subdirectory(llcommon)
+add_subdirectory(llcorehttp)
+add_subdirectory(llimage)
+add_subdirectory(llkdu)
+add_subdirectory(llimagej2coj)
+add_subdirectory(llinventory)
+add_subdirectory(llmath)
+add_subdirectory(llmeshoptimizer)
+add_subdirectory(llmessage)
+add_subdirectory(llprimitive)
+add_subdirectory(llrender)
+add_subdirectory(llfilesystem)
+add_subdirectory(llwebrtc)
+add_subdirectory(llwindow)
+add_subdirectory(llxml)
 
-if (WINDOWS AND EXISTS ${LIBS_CLOSED_DIR}copy_win_scripts)
-  add_subdirectory(${LIBS_CLOSED_PREFIX}copy_win_scripts)
-endif (WINDOWS AND EXISTS ${LIBS_CLOSED_DIR}copy_win_scripts)
+if (WINDOWS)
+  add_subdirectory(copy_win_scripts)
+endif (WINDOWS)
 
 add_custom_target(BUILD_VIEWER)
 
@@ -152,36 +153,22 @@ set_target_properties(BUILD_VIEWER
       )
 
 if (NOT USE_BUGSPLAT)
-  add_subdirectory(${LIBS_OPEN_PREFIX}llcrashlogger)
+  add_subdirectory(llcrashlogger)
 endif (NOT USE_BUGSPLAT)
 
-add_subdirectory(${LIBS_OPEN_PREFIX}llplugin)
-add_subdirectory(${LIBS_OPEN_PREFIX}llui)
-add_subdirectory(${LIBS_OPEN_PREFIX}viewer_components)
+add_subdirectory(llplugin)
+add_subdirectory(llui)
+add_subdirectory(viewer_components)
 
 if( LL_TESTS )
   # Legacy C++ tests. Build always, run if LL_TESTS is true.
-  add_subdirectory(${VIEWER_PREFIX}test)
+  add_subdirectory(test)
 endif()
 
 if (ENABLE_MEDIA_PLUGINS)
   # viewer media plugins
-  add_subdirectory(${LIBS_OPEN_PREFIX}media_plugins)
+  add_subdirectory(media_plugins)
 endif (ENABLE_MEDIA_PLUGINS)
-
-if (WINDOWS)
-  # cmake EXISTS requires an absolute path, see indra/cmake/Variables.cmake
-  if (EXISTS ${VIEWER_DIR}win_setup)
-    add_subdirectory(${VIEWER_DIR}win_setup)
-  endif (EXISTS ${VIEWER_DIR}win_setup)
-endif ()
-
-if (WINDOWS)
-    # cmake EXISTS requires an absolute path, see indra/cmake/Variables.cmake
-    if (EXISTS ${VIEWER_DIR}win_setup)
-      add_subdirectory(${VIEWER_DIR}win_setup)
-    endif (EXISTS ${VIEWER_DIR}win_setup)
-endif (WINDOWS)
 
 if (USE_BUGSPLAT)
     if (BUGSPLAT_DB)
@@ -193,20 +180,17 @@ else (USE_BUGSPLAT)
     message(STATUS "Not building with BugSplat")
 endif (USE_BUGSPLAT)
 
-add_subdirectory(${VIEWER_PREFIX}newview)
+add_subdirectory(newview)
 add_dependencies(BUILD_VIEWER alchemy-bin)
 
 # sets the 'startup project' for debugging from visual studio.
-set_property(
-        DIRECTORY ${VIEWER_PREFIX}
-        PROPERTY VS_STARTUP_PROJECT ${VIEWER_BINARY_NAME}
-        )
+set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT ${VIEWER_BINARY_NAME})
 
-add_subdirectory(${VIEWER_PREFIX}doxygen EXCLUDE_FROM_ALL)
+add_subdirectory(doxygen EXCLUDE_FROM_ALL)
 
 if (LL_TESTS)
   # Define after the custom targets are created so
   # individual apps can add themselves as dependencies
-  add_subdirectory(${INTEGRATION_TESTS_PREFIX}integration_tests)
+  add_subdirectory(integration_tests)
 endif (LL_TESTS)
 

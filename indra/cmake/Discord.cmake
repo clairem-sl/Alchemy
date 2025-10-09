@@ -1,12 +1,6 @@
-include(Prebuilt)
-
 include_guard()
 
-if (INSTALL_PROPRIETARY)
-   set(USE_DISCORD ON CACHE BOOL "Enable Discord SDK")
-endif (INSTALL_PROPRIETARY)
-
-option(USE_DISCORD "Enable Discord SDK" OFF)
+include(Prebuilt)
 
 if(USE_DISCORD)
     add_library(ll::discord_sdk INTERFACE IMPORTED)

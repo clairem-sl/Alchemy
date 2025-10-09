@@ -41,7 +41,6 @@ include(ThreeJS)
 include(Tracy)
 include(UI)
 include(ViewerMiscLibs)
-include(VisualLeakDetector)
 include(ZLIBNG)
 include(LLPrimitive)
 

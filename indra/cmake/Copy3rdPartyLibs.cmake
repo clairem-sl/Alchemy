@@ -55,10 +55,12 @@ if(WINDOWS)
 
     set(release_src_dir "${ARCH_PREBUILT_DIRS_RELEASE}")
     set(release_files
-        SDL3.dll
         )
 
     if (NOT USE_VCPKG)
+      if (USE_SDL_WINDOW)
+        list(APPEND release_files SDL3.dll)
+      endif ()
         list(APPEND release_files openjp2.dll)
     endif ()
 

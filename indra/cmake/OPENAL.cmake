@@ -1,8 +1,6 @@
 # -*- cmake -*-
 include_guard()
 
-set(USE_OPENAL ON CACHE BOOL "Enable OpenAL")
-
 if (USE_OPENAL)
   add_library( ll::openal INTERFACE IMPORTED )
   target_compile_definitions( ll::openal INTERFACE LL_OPENAL=1)
@@ -38,5 +36,4 @@ if (USE_OPENAL)
       PATHS "${ARCH_PREBUILT_DIRS_RELEASE}" REQUIRED NO_DEFAULT_PATH)
 
   target_link_libraries(ll::openal INTERFACE ${OPENAL_LIBRARY} ${ALUT_LIBRARY})
-
 endif ()
