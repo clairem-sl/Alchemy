@@ -1,9 +1,15 @@
 # -*- cmake -*-
-include(Prebuilt)
-include(Linking)
-
 include_guard()
 add_library( ll::openssl INTERFACE IMPORTED )
+
+if(USE_VCPKG)
+    find_package(OpenSSL REQUIRED)
+    target_link_libraries(ll::openssl INTERFACE OpenSSL::SSL OpenSSL::Crypto)
+    return()
+endif()
+
+include(Prebuilt)
+include(Linking)
 
 use_system_binary(openssl)
 use_prebuilt_binary(openssl)

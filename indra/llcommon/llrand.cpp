@@ -29,6 +29,9 @@
 #include "llrand.h"
 #include "lluuid.h"
 
+#include <boost/random/lagged_fibonacci.hpp>
+#include <boost/random/mersenne_twister.hpp>
+
 /**
  * Through analysis, we have decided that we want to take values which
  * are close enough to 1.0 to map back to 0.0.  We came to this
@@ -65,14 +68,14 @@
 // FLAG STATIC_TLS, see readelf libcef.so). CEFs own TLS objects + LLRandLagFib2281 then will exhaust the
 // available TLS space, causing media failure.
 
-static thread_local std::unique_ptr< LLRandLagFib2281 > pRandomGenerator = nullptr;
+static thread_local std::unique_ptr< boost::lagged_fibonacci2281 > pRandomGenerator = nullptr;
 
 namespace {
     F64 ll_internal_get_rand()
     {
         if( !pRandomGenerator )
         {
-            pRandomGenerator.reset(new LLRandLagFib2281(LLUUID::getRandomSeed( ) ));
+            pRandomGenerator.reset(new boost::lagged_fibonacci2281(LLUUID::getRandomSeed( ) ));
         }
 
         return(*pRandomGenerator)();

@@ -27,25 +27,29 @@
 #include "linden_common.h"
 
 #include "dae.h"
-#include "dom/domAsset.h"
-#include "dom/domBind_material.h"
-#include "dom/domCOLLADA.h"
-#include "dom/domConstants.h"
-#include "dom/domController.h"
-#include "dom/domEffect.h"
-#include "dom/domGeometry.h"
-#include "dom/domInstance_geometry.h"
-#include "dom/domInstance_material.h"
-#include "dom/domInstance_node.h"
-#include "dom/domInstance_effect.h"
-#include "dom/domMaterial.h"
-#include "dom/domMatrix.h"
-#include "dom/domNode.h"
-#include "dom/domProfile_COMMON.h"
-#include "dom/domRotate.h"
-#include "dom/domScale.h"
-#include "dom/domTranslate.h"
-#include "dom/domVisual_scene.h"
+#include "dom.h"
+
+#include "1.4/dom/domAsset.h"
+#include "1.4/dom/domBind_material.h"
+#include "1.4/dom/domCOLLADA.h"
+#include "1.4/dom/domConstants.h"
+#include "1.4/dom/domController.h"
+#include "1.4/dom/domEffect.h"
+#include "1.4/dom/domGeometry.h"
+#include "1.4/dom/domInstance_geometry.h"
+#include "1.4/dom/domInstance_material.h"
+#include "1.4/dom/domInstance_node.h"
+#include "1.4/dom/domInstance_effect.h"
+#include "1.4/dom/domMaterial.h"
+#include "1.4/dom/domMatrix.h"
+#include "1.4/dom/domNode.h"
+#include "1.4/dom/domProfile_COMMON.h"
+#include "1.4/dom/domRotate.h"
+#include "1.4/dom/domScale.h"
+#include "1.4/dom/domTranslate.h"
+#include "1.4/dom/domVisual_scene.h"
+
+using namespace ColladaDOM141;
 
 #include "lldaeloader.h"
 #include "llsdserialize.h"
@@ -58,8 +62,8 @@
 #include <boost/regex.hpp>
 #include <boost/algorithm/string/replace.hpp>
 
-std::string colladaVersion[VERSIONTYPE_COUNT+1] =
-{
+
+std::string colladaVersion[VERSIONTYPE_COUNT + 1] = {
     "1.4.0",
     "1.4.1",
     "Unsupported"
@@ -938,15 +942,15 @@ bool LLDAELoader::OpenFile(const std::string& filename)
     std::string uri_filename = LLURI::escape(filename, allowed);
 
     DAE dae;
-    domCOLLADA* dom;
+    ColladaDOM141::domCOLLADA* dom;
     if (mPreprocessDAE)
     {
-        dom = dae.openFromMemory(uri_filename, preprocessDAE(filename).c_str());
+        dom = dae.openFromMemory141(uri_filename, preprocessDAE(filename).c_str());
     }
     else
     {
         LL_INFOS() << "Skipping dae preprocessing" << LL_ENDL;
-        dom = dae.open(uri_filename);
+        dom = dae.open141(uri_filename);
     }
 
     if (!dom)
@@ -1004,7 +1008,7 @@ bool LLDAELoader::OpenFile(const std::string& filename)
     bool result = false;
     for (U32 i = 0; i < controllerCount; ++i)
     {
-        domController* pController = NULL;
+        ColladaDOM141::domController* pController = NULL;
         db->getElement( (daeElement**) &pController, i , NULL, "controller" );
         result = verifyController( pController );
         if (!result)
@@ -1061,7 +1065,7 @@ bool LLDAELoader::OpenFile(const std::string& filename)
     U32 submodel_limit = count > 0 ? mGeneratedModelLimit/count : 0;
     for (daeInt idx = 0; idx < count; ++idx)
     { //build map of domEntities to LLModel
-        domMesh* mesh = NULL;
+        ColladaDOM141::domMesh* mesh = NULL;
         db->getElement((daeElement**) &mesh, idx, NULL, COLLADA_TYPE_MESH);
 
         if (mesh)
@@ -1115,14 +1119,14 @@ bool LLDAELoader::OpenFile(const std::string& filename)
     count = db->getElementCount(NULL, COLLADA_TYPE_SKIN);
     for (daeInt idx = 0; idx < count; ++idx)
     { //add skinned meshes as instances
-        domSkin* skin = NULL;
+        ColladaDOM141::domSkin* skin = NULL;
         db->getElement((daeElement**) &skin, idx, NULL, COLLADA_TYPE_SKIN);
 
         if (skin)
         {
             if (domGeometry* geom = daeSafeCast<domGeometry>(skin->getSource().getElement()))
             {
-                if (domMesh* mesh = geom->getMesh())
+                if (ColladaDOM141::domMesh* mesh = geom->getMesh())
                 {
                     dae_model_map::const_iterator it = mModelsMap.find(mesh);
                     if (it != mModelsMap.end())
@@ -1204,7 +1208,7 @@ std::string LLDAELoader::preprocessDAE(std::string filename)
     return buffer;
 }
 
-void LLDAELoader::processDomModel(LLModel* model, DAE* dae, daeElement* root, domMesh* mesh, domSkin* skin)
+void LLDAELoader::processDomModel(LLModel* model, DAE* dae, daeElement* root, ColladaDOM141::domMesh* mesh, ColladaDOM141::domSkin* skin)
 {
     llassert(model && dae && mesh && skin);
 
@@ -1226,7 +1230,7 @@ void LLDAELoader::processDomModel(LLModel* model, DAE* dae, daeElement* root, do
         inv_mat = glm::inverse(inv_mat);
         LLMatrix4 inverse_normalized_transformation(glm::value_ptr(inv_mat));
 
-        domSkin::domBind_shape_matrix* bind_mat = skin->getBind_shape_matrix();
+        ColladaDOM141::domSkin::domBind_shape_matrix* bind_mat = skin->getBind_shape_matrix();
 
         if (bind_mat)
         { //get bind shape matrix
@@ -1291,7 +1295,7 @@ void LLDAELoader::processDomModel(LLModel* model, DAE* dae, daeElement* root, do
                 //Not all children are joints, some could be ambient lights, cameras, geometry etc..
                 for (size_t i = 0; i < childCount; ++i)
                 {
-                    domNode* pNode = daeSafeCast<domNode>(children[i]);
+                    ColladaDOM141::domNode* pNode = daeSafeCast<ColladaDOM141::domNode>(children[i]);
                     if (pNode)
                     {
                         processJointNode( pNode, mJointList );
@@ -1326,16 +1330,16 @@ void LLDAELoader::processDomModel(LLModel* model, DAE* dae, daeElement* root, do
                         daeSIDResolver resolver( pSkeletonRootNode, str );
 
                         //Look for the joint
-                        domNode* pJoint = daeSafeCast<domNode>( resolver.getElement() );
+                        ColladaDOM141::domNode* pJoint = daeSafeCast<ColladaDOM141::domNode>( resolver.getElement() );
                         if ( pJoint )
                         {
                             // FIXME this has a lot of overlap with processJointNode(), would be nice to refactor.
 
                             //Pull out the translate id and store it in the jointTranslations map
                             daeSIDResolver jointResolverA( pJoint, "./translate" );
-                            domTranslate* pTranslateA = daeSafeCast<domTranslate>( jointResolverA.getElement() );
+                            ColladaDOM141::domTranslate* pTranslateA = daeSafeCast<ColladaDOM141::domTranslate>( jointResolverA.getElement() );
                             daeSIDResolver jointResolverB( pJoint, "./location" );
-                            domTranslate* pTranslateB = daeSafeCast<domTranslate>( jointResolverB.getElement() );
+                            ColladaDOM141::domTranslate* pTranslateB = daeSafeCast<ColladaDOM141::domTranslate>( jointResolverB.getElement() );
 
                             LLMatrix4 workingTransform;
 
@@ -1354,7 +1358,7 @@ void LLDAELoader::processDomModel(LLModel* model, DAE* dae, daeElement* root, do
                                 {
                                     //Translation via child from element
                                     daeElement* pTranslateElement = getChildFromElement( pJoint, "translate" );
-                                    if ( pTranslateElement && pTranslateElement->typeID() != domTranslate::ID() )
+                                    if ( pTranslateElement && pTranslateElement->typeID() != ColladaDOM141::domTranslate::ID() )
                                     {
                                         LL_WARNS()<< "The found element is not a translate node" <<LL_ENDL;
                                         missingSkeletonOrScene = true;
@@ -1703,7 +1707,7 @@ void LLDAELoader::buildJointToNodeMappingFromScene( daeElement* pRoot )
         auto childCount = children.getCount();
         for (size_t i = 0; i < childCount; ++i)
         {
-            domNode* pNode = daeSafeCast<domNode>(children[i]);
+            ColladaDOM141::domNode* pNode = daeSafeCast<ColladaDOM141::domNode>(children[i]);
             processJointToNodeMapping( pNode );
         }
     }
@@ -1711,7 +1715,7 @@ void LLDAELoader::buildJointToNodeMappingFromScene( daeElement* pRoot )
 //-----------------------------------------------------------------------------
 // processJointToNodeMapping()
 //-----------------------------------------------------------------------------
-void LLDAELoader::processJointToNodeMapping( domNode* pNode )
+void LLDAELoader::processJointToNodeMapping(ColladaDOM141::domNode* pNode )
 {
     if ( isNodeAJoint( pNode ) )
     {
@@ -1810,7 +1814,7 @@ bool LLDAELoader::verifyController( domController* pController )
             domSkin::domVertex_weights* pVertexWeights = pSkin->getVertex_weights();
             U32 vertexWeightsCount = (U32)pVertexWeights->getCount();
             domGeometry* pGeometry = (domGeometry*) (domElement*) uri.getElement();
-            domMesh* pMesh = pGeometry->getMesh();
+            ColladaDOM141::domMesh* pMesh = pGeometry->getMesh();
 
             if ( pMesh )
             {
@@ -2084,7 +2088,7 @@ void LLDAELoader::processElement( daeElement* element, bool& badElement, DAE* da
     {
         if (domGeometry* geo = daeSafeCast<domGeometry>(instance_geo->getUrl().getElement()))
         {
-            if (domMesh* mesh = daeSafeCast<domMesh>(geo->getDescendant(daeElement::matchType(domMesh::ID()))))
+            if (ColladaDOM141::domMesh* mesh = daeSafeCast<ColladaDOM141::domMesh>(geo->getDescendant(daeElement::matchType(ColladaDOM141::domMesh::ID()))))
             {
                 dae_model_map::iterator it = mModelsMap.find(mesh);
                 if (it != mModelsMap.end())
@@ -2453,7 +2457,7 @@ LLColor4 LLDAELoader::getDaeColor(daeElement* element)
     return value;
 }
 
-bool LLDAELoader::addVolumeFacesFromDomMesh(LLModel* pModel,domMesh* mesh, LLSD& log_msg)
+bool LLDAELoader::addVolumeFacesFromDomMesh(LLModel* pModel, ColladaDOM141::domMesh* mesh, LLSD& log_msg)
 {
     LLModel::EModelStatus status = LLModel::NO_ERRORS;
     domTriangles_Array& tris = mesh->getTriangles_array();
@@ -2505,7 +2509,7 @@ bool LLDAELoader::addVolumeFacesFromDomMesh(LLModel* pModel,domMesh* mesh, LLSD&
 //static diff version supports creating multiple models when material counts spill
 // over the 8 face server-side limit
 //
-bool LLDAELoader::loadModelsFromDomMesh(domMesh* mesh, std::vector<LLModel*>& models_out, U32 submodel_limit)
+bool LLDAELoader::loadModelsFromDomMesh(ColladaDOM141::domMesh* mesh, std::vector<LLModel*>& models_out, U32 submodel_limit)
 {
 
     LLVolumeParams volume_params;

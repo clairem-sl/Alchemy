@@ -1,9 +1,18 @@
 # -*- cmake -*-
-include(Prebuilt)
-include(Linking)
-
 include_guard()
 add_library( ll::libcurl INTERFACE IMPORTED )
+
+if(USE_VCPKG)
+    find_package(CURL REQUIRED)
+    target_link_libraries(ll::libcurl INTERFACE CURL::libcurl)
+    return()
+endif()
+
+include(Prebuilt)
+include(Linking)
+include(ZLIBNG)
+include(OpenSSL)
+include(NGHTTP2)
 
 use_system_binary(libcurl)
 use_prebuilt_binary(curl)

@@ -2129,6 +2129,11 @@ if( TARGET ll::nvapi )
    target_link_libraries(${VIEWER_BINARY_NAME} ll::nvapi )
 endif()
 
+if (USE_VCPKG)
+  find_package(unofficial-minizip CONFIG REQUIRED)
+  target_link_libraries(${VIEWER_BINARY_NAME} unofficial::minizip::minizip)
+endif()
+
 set(ARTWORK_DIR ${CMAKE_CURRENT_SOURCE_DIR} CACHE PATH
     "Path to artwork files.")
 

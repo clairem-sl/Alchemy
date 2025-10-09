@@ -46,7 +46,7 @@ HttpOptions::HttpOptions() :
     mFollowRedirects(true),
     mVerifyPeer(sDefaultVerifyPeer),
     mVerifyHost(false),
-    mDNSCacheTimeout(-1L),
+    mDNSCacheTimeout(60L),
     mLastModified(0),
     mNoBody(false)
 {}

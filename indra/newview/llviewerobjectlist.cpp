@@ -71,7 +71,7 @@
 // [SL:KB] - Patch: World-Derender | Checked: 2011-12-15 (Catznip-3.2.1)
 #include "llderenderlist.h"
 // [/SL:KB]
-#ifdef LL_USESYSTEMLIBS
+#if 1
 #include <zlib.h>
 #else
 #include "zlib-ng/zlib.h"

@@ -3,8 +3,51 @@
   "dependencies": [
     "apr",
     "apr-util",
+    "boost-asio",
+    "boost-assign",
+    "boost-fiber",
+    "boost-filesystem",
+    "boost-graph",
+    "boost-hof",
+    "boost-iostreams",
+    "boost-json",
+    "boost-program-options",
+    "boost-ptr-container",
+    "boost-random",
+    "boost-regex",
+    "boost-signals2",
+    "boost-spirit",
+    {
+      "name": "boost-stacktrace",
+      "features": [
+        {
+          "name": "windbg",
+          "platform": "windows"
+        }
+      ]
+    },
+    "boost-thread",
+    "boost-url",
+    "collada-dom",
+    {
+      "name": "curl",
+      "features": [
+        "http2",
+        "openssl"
+      ]
+    },
     "expat",
     "freealut",
+    {
+      "name": "freetype",
+      "features": [
+        "brotli",
+        "error-strings",
+        "png",
+        "subpixel-rendering",
+        "zlib"
+      ]
+    },
     "glm",
     "hunspell",
     {
@@ -13,6 +56,7 @@
         "jpeg8"
       ]
     },
+    "libpng",
     "libvorbis",
     "meshoptimizer",
     "nanosvg",
@@ -34,6 +78,8 @@
     "pkgconf",
     "tinyexr",
     "tinygltf",
-    "xxhash"
+    "xxhash",
+    "zlib",
+    "minizip"
   ]
 }

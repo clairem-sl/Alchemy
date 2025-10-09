@@ -31,6 +31,9 @@
 
 class DAE;
 class daeElement;
+
+namespace ColladaDOM141
+{
 class domProfile_COMMON;
 class domInstance_geometry;
 class domNode;
@@ -38,6 +41,7 @@ class domTranslate;
 class domController;
 class domSkin;
 class domMesh;
+} // namespace ColladaDOM141
 
 class LLDAELoader : public LLModelLoader
 {
@@ -68,34 +72,34 @@ public:
 protected:
 
     void processElement(daeElement* element, bool& badElement, DAE* dae);
-    void processDomModel(LLModel* model, DAE* dae, daeElement* pRoot, domMesh* mesh, domSkin* skin);
+    void processDomModel(LLModel* model, DAE* dae, daeElement* pRoot, ColladaDOM141::domMesh* mesh, ColladaDOM141::domSkin* skin);
 
-    material_map getMaterials(LLModel* model, domInstance_geometry* instance_geo, DAE* dae);
-    LLImportMaterial profileToMaterial(domProfile_COMMON* material, DAE* dae);
+    material_map getMaterials(LLModel* model, ColladaDOM141::domInstance_geometry* instance_geo, DAE* dae);
+    LLImportMaterial profileToMaterial(ColladaDOM141::domProfile_COMMON* material, DAE* dae);
     LLColor4 getDaeColor(daeElement* element);
 
     daeElement* getChildFromElement( daeElement* pElement, std::string const & name );
 
-    bool isNodeAJoint( domNode* pNode );
-    void processJointNode( domNode* pNode, std::map<std::string,LLMatrix4>& jointTransforms );
-    void extractTranslation( domTranslate* pTranslate, LLMatrix4& transform );
+    bool isNodeAJoint(ColladaDOM141::domNode* pNode );
+    void processJointNode(ColladaDOM141::domNode* pNode, std::map<std::string,LLMatrix4>& jointTransforms );
+    void extractTranslation(ColladaDOM141::domTranslate* pTranslate, LLMatrix4& transform );
     void extractTranslationViaElement( daeElement* pTranslateElement, LLMatrix4& transform );
     void extractTranslationViaSID( daeElement* pElement, LLMatrix4& transform );
     void buildJointToNodeMappingFromScene( daeElement* pRoot );
-    void processJointToNodeMapping( domNode* pNode );
-    void processChildJoints( domNode* pParentNode );
+    void processJointToNodeMapping(ColladaDOM141::domNode* pNode );
+    void processChildJoints(ColladaDOM141::domNode* pParentNode );
 
     bool verifyCount( int expected, int result );
 
     //Verify that a controller matches vertex counts
-    bool verifyController( domController* pController );
+    bool verifyController(ColladaDOM141::domController* pController );
 
-    static bool addVolumeFacesFromDomMesh(LLModel* model, domMesh* mesh, LLSD& log_msg);
+    static bool addVolumeFacesFromDomMesh(LLModel* model, ColladaDOM141::domMesh* mesh, LLSD& log_msg);
 
     // Loads a mesh breaking it into one or more models as necessary
     // to get around volume face limitations while retaining >8 materials
     //
-    bool loadModelsFromDomMesh(domMesh* mesh, std::vector<LLModel*>& models_out, U32 submodel_limit);
+    bool loadModelsFromDomMesh(ColladaDOM141::domMesh* mesh, std::vector<LLModel*>& models_out, U32 submodel_limit);
 
     static std::string getElementLabel(daeElement *element);
     static size_t getSuffixPosition(const std::string& label);

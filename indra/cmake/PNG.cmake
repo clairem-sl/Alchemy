@@ -1,10 +1,16 @@
 # -*- cmake -*-
+include_guard()
+add_library(ll::libpng INTERFACE IMPORTED)
+
+if(USE_VCPKG)
+    find_package(PNG REQUIRED)
+    target_link_libraries(ll::libpng INTERFACE PNG::PNG)
+    return()
+endif()
+
 include(Prebuilt)
 include(Linking)
 include(ZLIBNG)
-
-include_guard()
-add_library( ll::libpng INTERFACE IMPORTED )
 
 use_system_binary(libpng)
 use_prebuilt_binary(libpng)

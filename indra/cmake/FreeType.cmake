@@ -1,12 +1,18 @@
 # -*- cmake -*-
+include_guard()
+add_library(ll::freetype INTERFACE IMPORTED)
+
+if(USE_VCPKG)
+    find_package(Freetype REQUIRED)
+    target_link_libraries(ll::freetype INTERFACE Freetype::Freetype)
+    return()
+endif()
+
 include(Prebuilt)
 include(Linking)
 include(Brotli)
 include(PNG)
 include(ZLIBNG)
-
-include_guard()
-add_library( ll::freetype INTERFACE IMPORTED )
 
 use_system_binary(freetype)
 use_prebuilt_binary(freetype)
