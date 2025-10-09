@@ -1,6 +1,8 @@
 {
   "builtin-baseline": "62324000504cdd27282f8275c99135cfb2bd1dc0",
   "dependencies": [
+    "alchemy-viewer-branding",
+    "alchemy-viewer-dictionaries",
     "apr",
     "apr-util",
     "boost-asio",
@@ -59,6 +61,7 @@
     "libpng",
     "libvorbis",
     "meshoptimizer",
+    "minizip",
     "nanosvg",
     {
       "name": "openal-soft",
@@ -79,7 +82,25 @@
     "tinyexr",
     "tinygltf",
     "xxhash",
-    "zlib",
-    "minizip"
-  ]
+    "zlib"
+  ],
+  "features": {
+    "sdl3": {
+      "description": "Build with platform independent SDL window backend",
+      "dependencies": [
+        "sdl3"
+      ]
+    },
+    "tracy": {
+      "description": "Build with Tracy profiler support",
+      "dependencies": [
+        {
+          "name": "tracy",
+          "features": [
+            "on-demand"
+          ]
+        }
+      ]
+    }
+  }
 }

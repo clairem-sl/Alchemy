@@ -12,24 +12,49 @@
 #    "if(${CMAKE_VERSION} VERSION_LESS "3.20.0")" that can also be removed
 cmake_minimum_required(VERSION 3.16.0...4.1.0 FATAL_ERROR)
 
+set(CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake"  "${CMAKE_CURRENT_BINARY_DIR}")
+
+# Set out base channel
+set(VIEWER_CHANNEL "Alchemy Test" CACHE STRING "Viewer Channel Name")
+
+# Build feature options
+option(USE_SDL_WINDOW "Build with SDL based window management and input" OFF)
+option(USE_TRACY "Use Tracy profiler." OFF)
+option(USE_TRACY_ON_DEMAND "Use on-demand Tracy profiling." ON)
+option(USE_TRACY_LOCAL_ONLY "Disallow remote Tracy profiling." OFF)
+option(USE_TRACY_GPU "Use Tracy GPU profiling" OFF)
+option(USE_VCPKG "USE VCPKG" ON)
+
+# Setup SDL feature flag
+if (VCPKG_TARGET_IS_LINUX)
+  set(USE_SDL_WINDOW ON CACHE BOOL "Build with SDL based window management and input" FORCE)
+endif ()
+
+if (USE_SDL_WINDOW)
+  list(APPEND VCPKG_MANIFEST_FEATURES "sdl3")
+endif()
+
+# Setup Tracy feature flag
+
+# Default Tracy profiling on for test builds, but off for all others
+string(TOLOWER ${VIEWER_CHANNEL} channel_lower)
+if(channel_lower MATCHES "^alchemy test")
+  set(USE_SDL_WINDOW ON CACHE BOOL "Use Tracy profiler.")
+  option(USE_TRACY "Use Tracy profiler." ON)
+endif()
+
+if (USE_TRACY)
+  list(APPEND VCPKG_MANIFEST_FEATURES "tracy")
+endif()
+
 set(ROOT_PROJECT_NAME "Alchemy" CACHE STRING
     "The root project/makefile/solution name. Defaults to Alchemy.")
 project(${ROOT_PROJECT_NAME})
 
-option(USE_VCPKG "USE VCPKG" ON)
 
-set(CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake"  "${CMAKE_CURRENT_BINARY_DIR}")
 
-include(conanbuildinfo OPTIONAL RESULT_VARIABLE USE_CONAN )
-if( USE_CONAN )
-    set( USE_CONAN ON )
-    set( USE_AUTOBUILD_3P OFF )
-    conan_basic_setup(TARGETS NO_OUTPUT_DIRS)
-    add_compile_definitions(LL_USESYSTEMLIBS USE_CONAN NO_AUTOBUILD_3P)
-else()
-  set( USE_CONAN OFF )
-  set( USE_AUTOBUILD_3P ON )
-endif()
+
+set( USE_AUTOBUILD_3P ON )
 
 if (NOT DEFINED CMAKE_CXX_STANDARD)
   set(CMAKE_CXX_STANDARD 20)
@@ -47,6 +72,7 @@ set(CMAKE_XCODE_GENERATE_TOP_LEVEL_PROJECT_ONLY ON)
 
 include(Variables)
 include(BuildVersion)
+include(00-Common)
 
 if (LL_TESTS)
   include(ProcessorCount)
@@ -77,6 +103,18 @@ if (NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING
       "Build type.  One of: Debug Release RelWithDebInfo" FORCE)
 endif (NOT CMAKE_BUILD_TYPE)
+
+# Declare Dependecy Includes
+include(ZLIBNG)
+include(OpenSSL)
+include(CURL)
+include(FreeType)
+include(PNG)
+include(Boost)
+include(LLPrimitive)
+include(EXPAT)
+include(APR)
+include(OPENAL)
 
 add_subdirectory(cmake)
 
@@ -113,9 +151,8 @@ set_target_properties(BUILD_VIEWER
       FOLDER "CMakePredefinedTargets"
       )
 
-
 if (NOT USE_BUGSPLAT)
-add_subdirectory(${LIBS_OPEN_PREFIX}llcrashlogger)
+  add_subdirectory(${LIBS_OPEN_PREFIX}llcrashlogger)
 endif (NOT USE_BUGSPLAT)
 
 add_subdirectory(${LIBS_OPEN_PREFIX}llplugin)
@@ -123,13 +160,13 @@ add_subdirectory(${LIBS_OPEN_PREFIX}llui)
 add_subdirectory(${LIBS_OPEN_PREFIX}viewer_components)
 
 if( LL_TESTS )
-# Legacy C++ tests. Build always, run if LL_TESTS is true.
-add_subdirectory(${VIEWER_PREFIX}test)
+  # Legacy C++ tests. Build always, run if LL_TESTS is true.
+  add_subdirectory(${VIEWER_PREFIX}test)
 endif()
 
 if (ENABLE_MEDIA_PLUGINS)
-# viewer media plugins
-add_subdirectory(${LIBS_OPEN_PREFIX}media_plugins)
+  # viewer media plugins
+  add_subdirectory(${LIBS_OPEN_PREFIX}media_plugins)
 endif (ENABLE_MEDIA_PLUGINS)
 
 if (WINDOWS)

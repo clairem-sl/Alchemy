@@ -1,9 +1,5 @@
 # -*- cmake -*-
-include(Linking)
-include(Prebuilt)
-
 include_guard()
-use_prebuilt_binary(dictionaries)
 
 add_library(ll::hunspell INTERFACE IMPORTED)
 if(USE_VCPKG)
@@ -13,6 +9,11 @@ if(USE_VCPKG)
     target_link_libraries(ll::hunspell INTERFACE PkgConfig::hunspell)
     return()
 endif()
+
+include(Linking)
+include(Prebuilt)
+
+use_prebuilt_binary(dictionaries)
 
 use_system_binary(hunspell)
 use_prebuilt_binary(libhunspell)
