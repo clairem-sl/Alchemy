@@ -67,6 +67,8 @@ class ViewerManifest(LLManifest):
         os.environ["XZ_DEFAULTS"] = "-T0"
 
         if self.is_packaging_viewer():
+            pkgdir = os.path.join(self.args['build'], os.pardir, 'packages')
+
             with self.prefix(src_dst="app_settings"):
                 self.exclude("logcontrol.xml")
                 self.exclude("logcontrol-dev.xml")
@@ -96,9 +98,13 @@ class ViewerManifest(LLManifest):
                 self.path("filters")
 
                 # ... and the included spell checking dictionaries
-                pkgdir = os.path.join(self.args['build'], os.pardir, 'packages')
-                with self.prefix(src=pkgdir):
-                    self.path("dictionaries")
+                if self.args['vcpkg'] == 'ON':
+                    vcpkgdir = os.path.join(self.args['vcpkg_dir'], 'share', 'alchemy-viewer-dictionaries')
+                    with self.prefix(src=vcpkgdir):
+                        self.path("dictionaries")
+                else:
+                    with self.prefix(src=pkgdir):
+                        self.path("dictionaries")
 
                 # include the extracted packages information (see BuildPackagesInfo.cmake)
                 self.path(src=os.path.join(self.args['build'],"packages-info.txt"), dst="packages-info.txt")
@@ -148,7 +154,12 @@ class ViewerManifest(LLManifest):
                 self.path("*.tga")
 
             # Include our fonts
-            with self.prefix(src=os.path.join(pkgdir, 'fonts'), dst="fonts"):
+            if self.args['vcpkg'] == 'ON':
+                fonts_dir = os.path.join(self.args['vcpkg_dir'], 'share', 'alchemy-viewer-fonts', 'fonts')
+            else:
+                fonts_dir=os.path.join(pkgdir, 'fonts')
+
+            with self.prefix(src=fonts_dir, dst="fonts"):
                 self.path("*.ttf")
                 self.path("*.txt")
 
@@ -556,12 +567,6 @@ class Windows_x86_64_Manifest(ViewerManifest):
                                         'llplugin', 'slplugin', self.args['configuration']),
                            "slplugin.exe")
 
-        if self.is_packaging_viewer():
-            with self.prefix(src_dst=self.get_dst_prefix()):
-                self.path("openjp2.dll")
-                self.path("OpenAL32.dll")
-                self.path("alut.dll")
-
         # Get shared libs from the shared libs staging directory
         with self.prefix(src=os.path.join(self.args['build'], os.pardir,
                                           'sharedlibs', self.args['buildtype'])):
@@ -581,13 +586,14 @@ class Windows_x86_64_Manifest(ViewerManifest):
                 else:
                     self.path("fmod.dll")
 
-            #if self.args['openal'] == 'ON':
-            #    # Get openal dll
-            #    self.path("OpenAL32.dll")
-            #    self.path("alut.dll")
+            if self.args['openal'] == 'ON' and self.args['vcpkg'] != 'ON':
+                # Get openal dll
+                self.path("OpenAL32.dll")
+                self.path("alut.dll")
 
-            # For textures
-            # self.path("openjp2.dll")
+            if self.args['vcpkg'] != 'ON':
+                # For textures
+                self.path("openjp2.dll")
 
             # These need to be installed as a SxS assembly, currently a 'private' assembly.
             # See http://msdn.microsoft.com/en-us/library/ms235291(VS.80).aspx
@@ -617,9 +623,14 @@ class Windows_x86_64_Manifest(ViewerManifest):
                 self.path("BugSplat64.dll")
                 self.path("BugSplatRc64.dll")
 
-            if self.args['tracy'] == 'ON':
+            if self.args['tracy'] == 'ON' and self.args['vcpkg'] != 'ON':
                 with self.prefix(src=os.path.join(pkgdir, 'bin')):
                     self.path("tracy-profiler.exe")
+
+
+        if self.is_packaging_viewer() and self.args['vcpkg'] == 'ON':
+            with self.prefix(src_dst=self.get_dst_prefix()):
+                self.path("*.dll")
 
         self.path(src="licenses-win32.txt", dst="licenses.txt")
         self.path("featuretable.txt")
@@ -1312,6 +1323,7 @@ if __name__ == "__main__":
         dict(name='fmodstudio', description="""Indication if fmod studio libraries are needed""", default='OFF'),
         dict(name='openal', description="""Indication openal libraries are needed""", default='OFF'),
         dict(name='tracy', description="""Indication tracy profiler is enabled""", default='OFF'),
+        dict(name='vcpkg', description="""Indication vcpkg is enabled""", default='OFF'),
         ]
     try:
         main(extra=extra_arguments)

@@ -1,8 +1,8 @@
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
-    REPO AlchemyViewer/viewer-branding
+    REPO AlchemyViewer/alchemy-branding
     REF "v${VERSION}"
-    SHA512 c31e363661800a0d4f4466d24f2e5ae8bd86170b34c5ddc19c68b6abcbb0950a3c85bc274928a402dbefef105910a3f4ff6cf27dcb85e82c7a877064eead5a09
+    SHA512 a5f8ad703659f2057a87700c1da369d8bd7024c48e82c2c15c4bd81ac25075f474978df16bcb8038f5895ea22b063ea7d0ff847c86ab8e5ec80eb155675cb13a
     HEAD_REF main
 )
 

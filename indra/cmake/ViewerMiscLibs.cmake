@@ -2,7 +2,6 @@
 include(Prebuilt)
 
 if (LINUX)
-  #use_prebuilt_binary(libuuid)
   add_library( ll::fontconfig INTERFACE IMPORTED )
 
   find_package(Fontconfig REQUIRED)
@@ -11,5 +10,7 @@ endif (LINUX)
 
 use_prebuilt_binary(slvoice)
 
-use_prebuilt_binary(viewer-fonts)
+if (NOT USE_VCPKG)
+  use_prebuilt_binary(viewer-fonts)
+endif ()
 use_prebuilt_binary(emoji_shortcodes)

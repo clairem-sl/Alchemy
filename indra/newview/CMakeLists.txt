@@ -1955,6 +1955,8 @@ if (WINDOWS)
         --source=${CMAKE_CURRENT_SOURCE_DIR}
         --touch=${CMAKE_CURRENT_BINARY_DIR}/$<IF:$<BOOL:${LL_GENERATOR_IS_MULTI_CONFIG}>,$<CONFIG>,>/copy_touched.bat
         --versionfile=${CMAKE_CURRENT_BINARY_DIR}/viewer_version.txt
+        "--vcpkg=${USE_VCPKG}"
+        --vcpkg_dir=${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}
       DEPENDS
         ${CMAKE_CURRENT_SOURCE_DIR}/viewer_manifest.py
         stage_third_party_libs
@@ -1999,6 +2001,8 @@ if (WINDOWS)
             --source=${CMAKE_CURRENT_SOURCE_DIR}
             --versionfile=${CMAKE_CURRENT_BINARY_DIR}/viewer_version.txt
             --touch=${LOCAL_DIST_DIR}/.${product}.copy_touched
+            "--vcpkg=${USE_VCPKG}"
+            --vcpkg_dir=${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}
             DEPENDS
             ${CMAKE_CURRENT_SOURCE_DIR}/viewer_manifest.py
             stage_third_party_libs
@@ -2042,6 +2046,8 @@ if (WINDOWS)
               --source=${CMAKE_CURRENT_SOURCE_DIR}
               --touch=${CMAKE_CURRENT_BINARY_DIR}/$<IF:$<BOOL:${LL_GENERATOR_IS_MULTI_CONFIG}>,$<CONFIG>,>/touched.bat
               --versionfile=${CMAKE_CURRENT_BINARY_DIR}/viewer_version.txt
+              "--vcpkg=${USE_VCPKG}"
+              --vcpkg_dir=${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}
         DEPENDS
             ${VIEWER_BINARY_NAME}
             ${CMAKE_CURRENT_SOURCE_DIR}/viewer_manifest.py

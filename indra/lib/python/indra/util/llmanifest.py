@@ -139,6 +139,7 @@ BASE_ARGUMENTS=[
     dict(name='login_url',
          description="""The url that the login screen displays in the client.""",
          default=None),
+    dict(name='vcpkg_dir', description='vcpkg directory.', default=""),
     dict(name='platform',
          description="""The current platform, to be used for looking up which
         manifest class to run.""",
@@ -658,11 +659,12 @@ class LLManifest(object, metaclass=LLManifestRegistry):
 
     def process_file(self, src, dst):
         if self.includes(src, dst):
-            for action in self.actions:
-                methodname = action + "_action"
-                method = getattr(self, methodname, None)
-                if method is not None:
-                    method(src, dst)
+            if src != dst:
+                for action in self.actions:
+                    methodname = action + "_action"
+                    method = getattr(self, methodname, None)
+                    if method is not None:
+                        method(src, dst)
             self.file_list.append([src, dst])
             return 1
         else:
@@ -848,7 +850,6 @@ class LLManifest(object, metaclass=LLManifestRegistry):
             count = 0
             if self.wildcard_pattern.search(src):
                 for s,d in self.expand_globs(src, dst):
-                    assert(s != d)
                     count += self.process_file(s, d)
             else:
                 # if we're specifying a single path (not a glob),

@@ -47,6 +47,7 @@ set(cmake_SOURCE_FILES
         Linking.cmake
         Meshoptimizer.cmake
         NDOF.cmake
+        NVAPI.cmake
         OPENAL.cmake
         OpenGL.cmake
         OpenJPEG.cmake

@@ -3,6 +3,7 @@
   "dependencies": [
     "alchemy-viewer-branding",
     "alchemy-viewer-dictionaries",
+    "alchemy-viewer-fonts",
     "apr",
     "apr-util",
     "boost-asio",
@@ -58,11 +59,19 @@
         "jpeg8"
       ]
     },
+    {
+      "name": "libndofdev",
+      "platform": "windows | osx"
+    },
     "libpng",
     "libvorbis",
     "meshoptimizer",
     "minizip",
     "nanosvg",
+    {
+      "name": "nvapi",
+      "platform": "windows & x64"
+    },
     {
       "name": "openal-soft",
       "features": [
